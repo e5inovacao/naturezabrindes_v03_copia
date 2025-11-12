@@ -491,15 +491,17 @@ export default function Catalog() {
           return productName.includes('bolsa') && !productName.includes('termica') && !productName.includes('thermal') && !productName.includes('porta');
         });
       } else if (selectedCategory.toLowerCase() === 'bolsas térmicas') {
-        // Filtro específico para Bolsas Térmicas - buscar produtos que contenham "térmica" case-sensitive e sem diferença entre acentos
         filtered = filtered.filter(product => {
-          const productName = product.name;
-          const productNameNormalized = productName.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-          
-          // Buscar "térmica" de forma case-sensitive mas sem diferença entre acentos
-          const hasTermica = productName.includes('térmica') || productName.includes('termica');
-          
-          return hasTermica && !productNameNormalized.includes('porta');
+          const nameNorm = normalizeText(product.name || '');
+          const includeBagTerms = ['bolsa', 'lancheira', 'cooler', 'sacola', 'sacochila', 'nécessaire', 'necessaire'];
+          const includeThermalTerms = ['termica', 'térmica', 'thermal', 'vacuum'];
+          const excludeTerms = ['garrafa', 'squeeze', 'copo', 'caneca', 'xícara', 'xicara', 'mug'];
+
+          const hasBag = includeBagTerms.some(t => nameNorm.includes(normalizeText(t)));
+          const hasThermal = includeThermalTerms.some(t => nameNorm.includes(normalizeText(t)));
+          const hasExcluded = excludeTerms.some(t => nameNorm.includes(normalizeText(t)));
+
+          return hasBag && hasThermal && !hasExcluded && !nameNorm.includes('porta');
         });
       } else if (selectedCategory.toLowerCase() === 'canecas') {
         // Filtro específico para Canecas - apenas no título, excluir produtos com 'porta'
